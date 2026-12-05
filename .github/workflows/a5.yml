@@ -1,0 +1,104 @@
+# CI-only: A5 testing. Runs the JVM unit tests, then installs a release-signed APK on a clean
+# emulator and runs the release smoke test and failure test. Results go to the a5-results branch.
+# If release/PickupPlay-release.apk is committed (the team's final signed APK), that exact file is
+# tested. Otherwise a release build is signed here with a throwaway CI key, for a pre-check only.
+name: A5 tests
+
+on:
+  push:
+    branches: [A4]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  a5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: SDK packages
+        shell: bash
+        run: |
+          mkdir -p out
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-36" "build-tools;36.0.0" "platform-tools" > out/sdk.log 2>&1
+
+      - name: JVM unit tests
+        id: unit
+        continue-on-error: true
+        shell: bash
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew testDebugUnitTest --no-daemon --console=plain 2>&1 | tee out/unit-tests.log
+
+      - name: Collect unit test reports
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p out/unit-tests
+          cp app/build/test-results/testDebugUnitTest/*.xml out/unit-tests/ 2>/dev/null || true
+          cp -r app/build/reports/tests/testDebugUnitTest out/unit-tests/html 2>/dev/null || true
+
+      - name: Release APK to test
+        id: apk
+        shell: bash
+        run: |
+          BT=$ANDROID_HOME/build-tools/36.0.0
+          if [ -f release/PickupPlay-release.apk ]; then
+            echo "source: team release APK (release/PickupPlay-release.apk)" > out/apk_source.txt
+            cp release/PickupPlay-release.apk out/tested.apk
+          else
+            echo "source: CI pre-check build (assembleRelease, signed with a throwaway CI key)" > out/apk_source.txt
+            ./gradlew assembleRelease --no-daemon --console=plain > out/release-build.log 2>&1
+            keytool -genkeypair -keystore ci.jks -storepass cipass -keypass cipass -alias ci \
+              -keyalg RSA -keysize 2048 -validity 30 -dname "CN=CI pre-check only" > /dev/null 2>&1
+            $BT/zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+            $BT/apksigner sign --ks ci.jks --ks-pass pass:cipass --key-pass pass:cipass --out out/tested.apk aligned.apk
+            rm -f ci.jks
+          fi
+          $BT/apksigner verify --print-certs -v out/tested.apk > out/apk_signature.txt 2>&1 || true
+          $BT/aapt2 dump badging out/tested.apk | head -3 > out/apk_badging.txt 2>&1 || true
+          sha256sum out/tested.apk > out/apk_sha256.txt
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Release smoke and failure tests on a clean emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install out/tested.apk 2>&1 | tee out/install.log
+            python3 ci/a5_release_check.py out/smoke 2>&1 | tee out/smoke.log || true
+
+      - name: Publish results
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p out
+          echo "commit: ${GITHUB_SHA}" > out/RUN.txt
+          echo "unit tests: ${{ steps.unit.outcome }}" >> out/RUN.txt
+          cd out
+          git init -q -b a5-results
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "A5 results for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" a5-results
