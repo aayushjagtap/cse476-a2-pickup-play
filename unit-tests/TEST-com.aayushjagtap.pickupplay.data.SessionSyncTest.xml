@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aayushjagtap.pickupplay.data.SessionSyncTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T21:38:00.228Z" hostname="runnervm5g69j" time="0.765">
+  <properties/>
+  <testcase name="failedServerReadThrowsAndChangesNothing" classname="com.aayushjagtap.pickupplay.data.SessionSyncTest" time="0.071"/>
+  <testcase name="pullAddsRemoteSessionsOnceAndNeverDuplicates" classname="com.aayushjagtap.pickupplay.data.SessionSyncTest" time="0.087"/>
+  <testcase name="uploadMarksSyncedAndStoresOwnerUid" classname="com.aayushjagtap.pickupplay.data.SessionSyncTest" time="0.051"/>
+  <testcase name="malformedServerDocumentsAreSkipped" classname="com.aayushjagtap.pickupplay.data.SessionSyncTest" time="0.03"/>
+  <testcase name="pullConfirmsLocalSessionTheServerAlreadyHas" classname="com.aayushjagtap.pickupplay.data.SessionSyncTest" time="0.046"/>
+  <testcase name="failedUploadKeepsLocalDataAndReportsNotSynced" classname="com.aayushjagtap.pickupplay.data.SessionSyncTest" time="0.05"/>
+  <testcase name="failedSessionIsUploadedOnRetry" classname="com.aayushjagtap.pickupplay.data.SessionSyncTest" time="0.045"/>
+  <testcase name="samplesAreNeverUploaded" classname="com.aayushjagtap.pickupplay.data.SessionSyncTest" time="0.04"/>
+  <testcase name="pullKeepsLocalJoinStateOfRemoteSessions" classname="com.aayushjagtap.pickupplay.data.SessionSyncTest" time="0.044"/>
+  <testcase name="hangingUploadTimesOutInsteadOfSpinningForever" classname="com.aayushjagtap.pickupplay.data.SessionSyncTest" time="0.259"/>
+  <testcase name="sessionOfAnotherAccountIsNeverUploadedUnderMine" classname="com.aayushjagtap.pickupplay.data.SessionSyncTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

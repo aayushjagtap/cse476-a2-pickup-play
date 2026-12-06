@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aayushjagtap.pickupplay.data.SessionPersistenceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T21:37:59.866Z" hostname="runnervm5g69j" time="0.35">
+  <properties/>
+  <testcase name="createdSessionSurvivesRestart" classname="com.aayushjagtap.pickupplay.data.SessionPersistenceTest" time="0.092"/>
+  <testcase name="playerLimitAndHostingRulesAreEnforced" classname="com.aayushjagtap.pickupplay.data.SessionPersistenceTest" time="0.085"/>
+  <testcase name="firstLaunchSeedsSampleSessionsOnce" classname="com.aayushjagtap.pickupplay.data.SessionPersistenceTest" time="0.106"/>
+  <testcase name="joinAndLeaveSurviveRestart" classname="com.aayushjagtap.pickupplay.data.SessionPersistenceTest" time="0.066"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

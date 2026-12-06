@@ -1,0 +1,46 @@
+{
+  "build": "versionName=1.0",
+  "flags": "pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]",
+  "results": [
+    {
+      "name": "Workflow 1: Pick a sport",
+      "action": "Fresh install of the release APK. Launch the app and tap Basketball on the sport picker.",
+      "expected": "The app opens to \"What do you want to play?\". Tapping Basketball opens a list titled \"Basketball sessions\" that shows only basketball sessions.",
+      "observed": "Launched to the sport picker: True. Header \"Basketball sessions\" shown: True. Sessions listed: Friday night runs, Chill shootaround, Competitive 5v5.",
+      "outcome": "Pass",
+      "screenshot": "w1b_basketball_list.png"
+    },
+    {
+      "name": "Workflow 2: Create a pickup session",
+      "action": "On the Basketball list, tap Create session, enter \"Release smoke game\" at \"Munn Field\", choose Competitive, tap Create session. Then force-stop and relaunch the app.",
+      "expected": "\"Session created. You're hosting.\" appears and the new session is at the top of the list with a Hosting badge. It is still there after the app restarts.",
+      "observed": "Confirmation shown: True. In the list: True. Hosting badge: True. Still listed after restart: True.",
+      "outcome": "Pass",
+      "screenshot": "w2a_created.png"
+    },
+    {
+      "name": "Workflow 3: Join a pickup session",
+      "action": "Open \"Chill shootaround\" (3 / 8 players) and tap Join session. Go back, then force-stop and relaunch the app.",
+      "expected": "Status changes to \"You're in! See you there.\", players go from 3 / 8 to 4 / 8, the button becomes Leave session, and the list shows a Joined badge that survives a restart.",
+      "observed": "Showed 3 / 8 before: True. \"You're in!\": True. 4 / 8 after: True. Leave session button: True. Joined badge: True. Still joined after restart: True.",
+      "outcome": "Pass",
+      "screenshot": "w3a_joined.png"
+    },
+    {
+      "name": "Failure test: location permission refused",
+      "action": "On the Basketball list, tap Nearest first and choose Don't allow in the system permission dialog. Then open a session.",
+      "expected": "The app does not crash. Nearest first turns back off, the list stays in its normal order with no distances, and a message says the permission was denied and distances are unavailable. The rest of the app keeps working.",
+      "observed": "Permission dialog appeared: True. Message: \"Location permission denied. Distances are unavailable, so sessions are shown in the normal order. Tap Nearest first to try again.\". Chip back off: True. Order unchanged: True. No distances: True. Session detail still opens: True. Crash: False.",
+      "outcome": "Pass",
+      "screenshot": "f1b_permission_denied.png"
+    },
+    {
+      "name": "Extra: no network (airplane mode)",
+      "action": "Turn on airplane mode, then create a session \"Offline game\".",
+      "expected": "Creating, listing and joining sessions need no network, so the session is created and listed normally with no error or crash.",
+      "observed": "Created: True. Listed: True. Crash: False.",
+      "outcome": "Pass",
+      "screenshot": "f2_offline_created.png"
+    }
+  ]
+}
